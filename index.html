@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 9 IT Quiz - Rozgar Kaushal & AI Assistant</title>
+  <style>
+    :root { --bg:#f4f7fb; --card:#fff; --ink:#152238; --muted:#5b6b82; --brand:#1d4ed8; --ok:#15803d; --bad:#b91c1c; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink)}
+    .wrap{max-width:860px;margin:24px auto;padding:0 14px}
+    .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 8px 24px rgba(15,23,42,.08);margin-bottom:16px}
+    h1{margin:0 0 6px;font-size:22px}
+    .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    input,select,button{padding:10px 12px;border-radius:9px;border:1px solid #cbd5e1;font-size:14px}
+    input,select{flex:1;min-width:160px}
+    button{background:var(--brand);color:#fff;border:0;font-weight:600;cursor:pointer}
+    button.sec{background:#e2e8f0;color:#0f172a}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#dbeafe;color:#1e40af;font-size:12px;font-weight:600}
+    .qbox{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-top:12px}
+    .opt{display:block;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;margin:7px 0;cursor:pointer}
+    .exp{margin-top:8px;padding:10px;border-radius:9px;background:#f8fafc;border-left:4px solid var(--brand);font-size:13px}
+    .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <span class="pill">Class 9 IT LMS</span>
+    <h1>Rozgar Kaushal &amp; AI Assistant Quiz</h1>
+    <p class="sub">Naam &amp; Roll No. daalo, step-by-step session unlock karo, Hindi explanation dekho, aur Google Sheet sync karo.</p>
+    <div class="row">
+      <input id="stuName" placeholder="Student Name" />
+      <input id="stuRoll" placeholder="Roll No." />
+      <button type="button" onclick="saveStudent()">Start / Save</button>
+      <button type="button" class="sec" onclick="exportCSV()">Export CSV</button>
+    </div>
+    <p id="stuStatus" class="sub" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card" id="quizPanel">
+    <div class="row">
+      <select id="bookSel" onchange="onBookChange()"></select>
+      <select id="unitSel" onchange="onUnitChange()"></select>
+      <select id="sessionSel" onchange="renderQuiz()"></select>
+    </div>
+    <div id="questionsArea"></div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" onclick="submitQuiz()">Submit Quiz &amp; Sync</button>
+      <span id="syncMsg" class="sub" style="align-self:center;margin:0"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:18px">Live Leaderboard (Top 15)</h2>
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Roll</th><th>Book</th><th>Session</th><th>%</th><th>Badge</th></tr></thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1uYE55BFsiaTiqgwTLaWqnpKVsW4mksFql11OFhxTjSuDk5EO6wtp8bo8bm4Zs45EnQ/exec";
+
+const CURRICULUM = {
+  "Rozgar Kaushal": {
+    "Unit 1: Communication Skills": {
+      "Session 1": [
+        { q: "Effective communication mein sabse zaroori kya hai?", opts: ["Sirf bolna", "Sunna aur samajhna", "Tez bolna", "English use karna"], ans: 1, exp: "Achhi communication tab hoti hai jab sender ki baat receiver sahi se sune aur samjhe." }
+      ],
+      "Session 2": [
+        { q: "Non-verbal communication ka udaharan kaunsa hai?", opts: ["Email", "Gesture / Posture", "Phone call", "Notice"], ans: 1, exp: "Bina shabdon ke haav-bhav non-verbal communication kehlate hain." }
+      ]
+    }
+  },
+  "AI Assistant": {
+    "Unit 1: Introduction to AI": {
+      "Session 1": [
+        { q: "AI ka full form kya hai?", opts: ["Automated Input", "Artificial Intelligence", "Applied Internet", "Auto Interface"], ans: 1, exp: "AI ka matlab Artificial Intelligence hai, jisse machines seekhne aur nirnay lene layak banti hain." }
+      ],
+      "Session 2": [
+        { q: "Data collection ke baad agla step kya hota hai?", opts: ["Delete karna", "Preprocessing / Cleaning", "Print karna", "Formatting"], ans: 1, exp: "Raw data ko model ke liye taiyar karne ke liye preprocessing aur cleaning ki jaati hai." }
+      ]
+    }
+  }
+};
+
+const STORAGE_KEY = "class9_it_quiz_v1";
+const defaultState = {
+  student: null,
+  unlocked: {
+    "Rozgar Kaushal": { "Unit 1: Communication Skills": ["Session 1"] },
+    "AI Assistant": { "Unit 1: Introduction to AI": ["Session 1"] }
+  },
+  scores: []
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultState));
+    const parsed = JSON.parse(raw);
+    return {
+      student: parsed.student || null,
+      unlocked: parsed.unlocked || JSON.parse(JSON.stringify(defaultState.unlocked)),
+      scores: Array.isArray(parsed.scores) ? parsed.scores : []
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function saveStudent() {
+  const name = document.getElementById("stuName").value.trim();
+  const roll = document.getElementById("stuRoll").value.trim();
+  if (!name || !roll) { alert("Name aur Roll No. dono bharo."); return; }
+  state.student = { name: name, roll: roll };
+  saveState();
+  updateStudentUI();
+}
+
+function updateStudentUI() {
+  const s = state.student;
+  if (s) {
+    document.getElementById("stuName").value = s.name;
+    document.getElementById("stuRoll").value = s.roll;
+    document.getElementById("stuStatus").textContent = "Active Student: " + s.name + " (Roll: " + s.roll + ")";
+  }
+}
+
+function initSelectors() {
+  const bookSel = document.getElementById("bookSel");
+  bookSel.innerHTML = Object.keys(CURRICULUM).map(function(b){ return "<option>" + b + "</option>"; }).join("");
+  onBookChange();
+}
+
+function onBookChange() {
+  const book = document.getElementById("bookSel").value;
+  const unitSel = document.getElementById("unitSel");
+  unitSel.innerHTML = Object.keys(CURRICULUM[book]).map(function(u){ return "<option>" + u + "</option>"; }).join("");
+  onUnitChange();
+}
+
+function onUnitChange() {
+  const book = document.getElementById("bookSel").value;
+  const unit = document.getElementById("unitSel").value;
+  const sessSel = document.getElementById("sessionSel");
+  const sessions = Object.keys(CURRICULUM[book][unit]);
+  const unlocked = (state.unlocked[book] && state.unlocked[book][unit]) || [sessions[0]];
+  sessSel.innerHTML = sessions.map(function(s){
+    const isOpen = unlocked.indexOf(s) !== -1;
+    return '<option value="' + s + '"' + (isOpen ? "" : " disabled") + '>' + (isOpen ? "" : "[Locked] ") + s + "</option>";
+  }).join("");
+  if (unlocked.indexOf(sessSel.value) === -1) sessSel.value = unlocked[0];
+  renderQuiz();
+}
+
+let currentQuestions = [];
+function renderQuiz() {
+  const book = document.getElementById("bookSel").value;
+  const unit = document.getElementById("unitSel").value;
+  const sess = document.getElementById("sessionSel").value;
+  const raw = (CURRICULUM[book] && CURRICULUM[book][unit] && CURRICULUM[book][unit][sess]) || [];
+  currentQuestions = raw.map(function(item, idx){
+    const pairs = item.opts.map(function(opt, i){ return { opt: opt, isCorrect: i === item.ans }; });
+    return { q: item.q, exp: item.exp, idx: idx, shuffled: shuffle(pairs) };
+  });
+
+  const area = document.getElementById("questionsArea");
+  area.innerHTML = currentQuestions.map(function(q, qi){
+    return '<div class="qbox">' +
+      '<div><strong>Q' + (qi + 1) + '.</strong> ' + q.q + '</div>' +
+      q.shuffled.map(function(p){
+        return '<label class="opt"><input type="radio" name="q_' + qi + '" value="' + (p.isCorrect ? "1" : "0") + '" /> ' + p.opt + '</label>';
+      }).join("") +
+      '<div class="exp hidden" id="exp_' + qi + '"></div>' +
+    '</div>';
+  }).join("");
+  document.getElementById("syncMsg").textContent = "";
+}
+
+function badgeFor(pct) {
+  if (pct >= 90) return "Gold";
+  if (pct >= 75) return "Silver";
+  if (pct >= 50) return "Bronze";
+  return "Practice";
+}
+
+async function submitQuiz() {
+  if (!state.student) { alert("Pehle Name aur Roll No. save karo."); return; }
+  let score = 0;
+  const total = currentQuestions.length;
+
+  currentQuestions.forEach(function(q, qi){
+    const picked = document.querySelector('input[name="q_' + qi + '"]:checked');
+    const expEl = document.getElementById("exp_" + qi);
+    const ok = picked && picked.value === "1";
+    if (ok) score++;
+    expEl.classList.remove("hidden");
+    expEl.innerHTML = '<span class="' + (ok ? "ok" : "bad") + '">' + (ok ? "Sahi Jawab" : "Galat Jawab") + "</span> - " + q.exp;
+  });
+
+  const percent = total ? Math.round((score / total) * 100) : 0;
+  const book = document.getElementById("bookSel").value;
+  const unit = document.getElementById("unitSel").value;
+  const sess = document.getElementById("sessionSel").value;
+
+  const sessions = Object.keys(CURRICULUM[book][unit]);
+  const curIdx = sessions.indexOf(sess);
+  if (percent >= 50 && curIdx >= 0 && curIdx + 1 < sessions.length) {
+    state.unlocked[book] = state.unlocked[book] || {};
+    state.unlocked[book][unit] = state.unlocked[book][unit] || [sessions[0]];
+    const nextS = sessions[curIdx + 1];
+    if (state.unlocked[book][unit].indexOf(nextS) === -1) state.unlocked[book][unit].push(nextS);
+  }
+
+  const record = {
+    name: state.student.name,
+    rollNo: state.student.roll,
+    book: book,
+    unit: unit,
+    session: sess,
+    score: score,
+    total: total,
+    percent: percent,
+    ts: new Date().toISOString()
+  };
+  state.scores.push(record);
+  saveState();
+  renderLeaderboard();
+
+  document.getElementById("syncMsg").textContent = "Score: " + score + "/" + total + " (" + percent + "%) - Syncing...";
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(record)
+    });
+    document.getElementById("syncMsg").textContent = "Score: " + score + "/" + total + " (" + percent + "%) - Sheet mein bhej diya gaya.";
+  } catch (e) {
+    document.getElementById("syncMsg").textContent = "Score: " + score + "/" + total + " (" + percent + "%) - Local save hua.";
+  }
+}
+
+function renderLeaderboard() {
+  const rows = state.scores.slice().sort(function(a,b){ return b.percent - a.percent; }).slice(0, 15);
+  document.getElementById("lbBody").innerHTML = rows.length
+    ? rows.map(function(r, i){
+        return "<tr><td>" + (i+1) + "</td><td>" + r.name + "</td><td>" + r.rollNo + "</td><td>" + r.book + "</td><td>" + r.session + "</td><td>" + r.percent + "%</td><td>" + badgeFor(r.percent) + "</td></tr>";
+      }).join("")
+    : '<tr><td colspan="7">Abhi koi score record nahi hai.</td></tr>';
+}
+
+function exportCSV() {
+  const header = ["Name","RollNo","Book","Unit","Session","Score","Total","Percent","Timestamp"];
+  const lines = [header.join(",")].concat(
+    state.scores.map(function(r){
+      return [r.name,r.rollNo,r.book,r.unit,r.session,r.score,r.total,r.percent,r.ts]
+        .map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
+    })
+  );
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "class9_it_results.csv";
+  a.click();
+}
+
+updateStudentUI();
+initSelectors();
+renderLeaderboard();
+</script>
+</body>
+</html>
