@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPES High School Tarapur — Class 9 AI Assistant Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #1d4ed8;
+      --brand-dark: #1e3a8a;
+      --brand-soft: #eff6ff;
+      --accent: #0284c7;
+      --border: #bfdbfe;
+      --line: #dbeafe;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .hero {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand) 60%, var(--accent));
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(29, 78, 216, 0.22);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; }
+    .hero p { margin: 4px 0; font-size: 14px; opacity: 0.96; }
+    .creator-pill { margin-top: 10px; display: inline-block; font-size: 13px; font-weight: 600; color: #dbeafe; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; color: var(--brand-dark); }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
+    .btn-row { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 11px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.99); }
+    .btn-primary { background: var(--brand); color: #ffffff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-secondary { background: var(--brand-soft); color: var(--brand-dark); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { background: #dbeafe; }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border: 1.5px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .meta-note { margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+    .hidden { display: none; }
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .qbox {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fcfdff;
+    }
+    .qtitle { font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #ffffff;
+    }
+    .opt:hover { background: var(--brand-soft); }
+    .opt input { width: auto; margin: 0; }
+    .result-box { padding: 16px; border-radius: 12px; background: var(--brand-soft); border: 1px solid var(--border); margin-top: 12px; }
+    .status-ok { color: var(--ok); background: var(--ok-bg); border-color: #bbf7d0; }
+    .status-bad { color: var(--bad); background: var(--bad-bg); border-color: #fecaca; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--brand-soft); color: var(--brand-dark); font-weight: 700; }
+    .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 8px 20px; }
+    .footer a { color: var(--brand-dark); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge">Class 9 • Full PDF Question Bank (Units 1–5)</div>
+      <h1>EPES High School Tarapur</h1>
+      <p>AI Assistant (कक्षा 9) — Complete Unit-Wise Objective Quiz (MCQ • Fill in Blanks • True/False)</p>
+      <div class="creator-pill">AbhisHek PariHar</div>
+    </header>
+
+    <section class="card" id="setupCard">
+      <div class="field">
+        <label for="stuName">छात्र का नाम / Student Name</label>
+        <input id="stuName" type="text" placeholder="नाम लिखें..." autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="stuRoll">रोल नंबर / Roll No. (Persistent)</label>
+        <input id="stuRoll" type="text" placeholder="Roll No." inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label for="unitSelect">यूनिट / सेट चुनें (पूरी यूनिट के सभी प्रश्न)</label>
+        <select id="unitSelect"></select>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="startBtn" type="button">टेस्ट शुरू करें / Start Full Unit Test</button>
+        <div class="action-grid">
+          <button class="btn-secondary" id="exportBtn" type="button">Export CSV</button>
+          <button class="btn-danger" id="logoutSetupBtn" type="button">Reset / Logout</button>
+        </div>
+      </div>
+      <div class="meta-note">PDF के सभी 5 Units के पूरे प्रश्न शामिल • Reload पर भी डेटा सुरक्षित • Google Sheet Sync (A–I)</div>
+      <div id="syncStatus" class="result-box hidden"></div>
+    </section>
+
+    <section class="card hidden" id="quizCard">
+      <div class="quiz-top">
+        <div>
+          <strong id="activeUnitTitle"></strong>
+          <div id="activeStudentInfo" style="font-size:13px;color:var(--muted);"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" id="backBtn" type="button" style="width:auto;padding:8px 14px;">यूनिट बदलें</button>
+          <button class="btn-danger" id="logoutQuizBtn" type="button" style="width:auto;padding:8px 14px;">Logout</button>
+        </div>
+      </div>
+      <div id="questionsContainer"></div>
+      <button class="btn-primary" id="submitBtn" type="button">Submit Quiz &amp; Sync to Sheet</button>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+      <h2 style="margin:0 0 8px;color:var(--brand-dark);">टेस्ट परिणाम / Result Summary</h2>
+      <div id="quizResult" class="result-box"></div>
+      <div class="action-grid" style="margin-top:14px;">
+        <button class="btn-primary" id="nextUnitBtn" type="button">Next Unit →</button>
+        <button class="btn-secondary" id="retakeUnitBtn" type="button">यही यूनिट दोबारा दें</button>
+        <button class="btn-secondary" id="chooseUnitFromResultBtn" type="button">यूनिट चुनें</button>
+        <button class="btn-danger" id="logoutResultBtn" type="button">Reset / Logout</button>
+      </div>
+    </section>
+
+    <section class="card" id="historyCard">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <h3 style="margin:0;color:var(--brand-dark);">हाल के अटेम्प्ट / Recent Attempts (Reload Safe)</h3>
+        <button class="btn-danger" id="clearHistoryBtn" type="button" style="width:auto;padding:6px 12px;font-size:12px;">History Clear करें</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th><th>Name</th><th>Roll</th><th>Unit</th><th>Score</th><th>%</th><th>Sync</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" style="color:var(--muted);">अभी कोई रिकॉर्ड नहीं है।</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <a href="mailto:Abhishekparihar045@gmail.com">Abhishekparihar045@gmail.com</a> • <a href="tel:7415192154">7415192154</a>
+    </footer>
+  </div>
+
+  <script>
+    const SHEET_ID = "1JgrqUPC-6C3iRriAjozcYaG0iB0Fm_wjlNGFf2jIXaE";
+    const SHEET_NAME = "Sheet1";
+    const APPS_SCRIPT_EXEC_ID = "AKfycbw1uYE55BFsiaTiqgwTLaWqnpKVsW4mksFql11OFhxTjSuDk5EO6wtp8bo8bm4Zs45EnQ";
+    const APPS_SCRIPT_URL = `https://script.google.com/macros/s/${APPS_SCRIPT_EXEC_ID}/exec`;
+    const STORAGE_KEY = "epes_ai_assistant_quiz_attempts_v3";
+    const SESSION_KEY = "epes_ai_assistant_student_session_v2";
+
+    const UNITS = [{"id": "Unit 1", "title": "Unit 1 — AI Introduction, Algorithm & Scratch (सत्र 1–3)", "questions": [{"q": "[S1 MCQ 1] बुद्धिमत्ता इस रूप में बातचीत करने की क्षमता है:", "opts": ["वाक् / Speech", "दृष्टि / Vision", "गति / Motion", "हेरफेर / Manipulation", "उपरोक्त सभी / All of the above"], "ans": 4}, {"q": "[S1 MCQ 2] निम्नलिखित में से कौन सा एआई प्रकार कार्यक्षमता (Functionality) पर आधारित है?", "opts": ["स्व-जागरूक एआई / Self-aware AI", "नैरो एआई / Narrow AI", "सामान्य एआई / General AI", "सुपर एआई / Super AI"], "ans": 1}, {"q": "[S1 MCQ 3] निम्नलिखित में से कौन सा एआई प्रकार क्षमता (Capability) पर आधारित है?", "opts": ["प्रतिक्रियाशील मशीनें / Reactive Machines", "सीमित मेमोरी / Limited Memory", "मन का सिद्धांत / Theory of Mind", "सुपर एआई / Super AI"], "ans": 3}, {"q": "[S1 MCQ 4] उद्योगों में एआई का उपयोग किया जाता है:", "opts": ["उत्पादकता बढ़ाना / Increase productivity", "प्रक्रियाओं को अनुकूलित करना / Optimize processes", "गुणवत्ता में सुधार करना / Improve quality", "लागत कम करना / Reduce cost", "उपरोक्त सभी / All of the above"], "ans": 4}, {"q": "[S1 MCQ 5] एआई संचालित रोबोटिक्स का उपयोग किया जा सकता है:", "opts": ["वेल्डिंग / Welding", "पेंटिंग / Painting", "असेंबली / Assembly", "उपरोक्त सभी के लिए / All of the above"], "ans": 3}, {"q": "[S1 MCQ 6] रिटेल दुकानों में एआई का उपयोग किया जाता है:", "opts": ["ग्राहक अनुभव बढ़ाने हेतु / Customer experience", "संचालन अनुकूलित करने हेतु / Optimize operations", "सुरक्षा सुधारने हेतु / Security", "उपरोक्त सभी / All of the above"], "ans": 3}, {"q": "[S1 FIB 1] बुद्धिमत्ता सूचना को _____ करने की क्षमता है।", "opts": ["अनुभव / अनुमान (Experience / Inference)", "प्रिंट / Print", "डिलीट / Delete", "कॉपी / Copy"], "ans": 0}, {"q": "[S1 FIB 2] एजीआई (AGI) का अर्थ _____ है।", "opts": ["कृत्रिम सामान्य बुद्धि (Artificial General Intelligence)", "ऑटो ग्राफिक इंटरफ़ेस", "एडवांस्ड गेम इंस्टॉलर", "कोई नहीं"], "ans": 0}, {"q": "[S1 FIB 3] सुपर एआई एक _____ अवधारणा है।", "opts": ["काल्पनिक / Hypothetical", "हार्डवेयर / Hardware", "प्रिंटर / Printer", "केबल / Cable"], "ans": 0}, {"q": "[S1 FIB 4] एआई संचालित रोबोटिक्स का उपयोग _____ और _____ कार्यों के लिए किया जा सकता है।", "opts": ["दोहरावदार / खतरनाक (Repetitive / Hazardous)", "संगीत / नृत्य", "टाइपिंग / स्कैनिंग", "कोई नहीं"], "ans": 0}, {"q": "[S1 FIB 5] एआई का उपयोग _____ और _____ खरीदारी के लिए किया जाता है।", "opts": ["आभासी / व्यक्तिगत (Virtual / Personal)", "केवल थोक", "ऑफ़लाइन कागज़", "कोई नहीं"], "ans": 0}, {"q": "[S1 T/F 1] एआई (आर्टिफिशियल इंटेलिजेंस) मशीनी बुद्धिमत्ता का अनुकरण (सिमुलेशन) है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[S1 T/F 2] विशेष योग्यता वाले विद्यार्थी एआई उपकरणों का उपयोग कर सकते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S1 T/F 3] नैरो एआई को मजबूत एआई के रूप में जाना जाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[S1 T/F 4] एप्पल का सिरी और अमेज़न एलेक्सा सामान्य एआई के उदाहरण हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[S1 T/F 5] सुपर एआई, एआई का भविष्य है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S2 MCQ 1] फ्लोचार्ट में प्रक्रिया शुरू या बंद करने के लिए किस प्रतीक का उपयोग किया जाता है?", "opts": ["अंडाकार आकार / Oval", "आयत / Rectangle", "समांतर चतुर्भुज / Parallelogram", "हीरे का आकार / Diamond"], "ans": 0}, {"q": "[S2 MCQ 2] फ्लोचार्ट में इनपुट या आउटपुट को दर्शाने के लिए किस प्रतीक का उपयोग किया जाता है?", "opts": ["अंडाकार आकार / Oval", "आयत / Rectangle", "समांतर चतुर्भुज / Parallelogram", "हीरे का आकार / Diamond"], "ans": 2}, {"q": "[S2 MCQ 3] फ्लोचार्ट में निर्णय लेने के लिए किस प्रतीक का उपयोग किया जाता है?", "opts": ["अंडाकार आकार / Oval", "आयत / Rectangle", "समांतर चतुर्भुज / Parallelogram", "हीरे का आकार / Diamond"], "ans": 3}, {"q": "[S2 MCQ 4] फ्लोचार्ट में प्रक्रिया के लिए किस प्रतीक का उपयोग किया जाता है?", "opts": ["अंडाकार आकार / Oval", "आयत / Rectangle", "समांतर चतुर्भुज / Parallelogram", "प्रवाह रेखाएं / Flow lines"], "ans": 1}, {"q": "[S2 MCQ 5] निम्नलिखित में से कौन सा प्रवाह नियंत्रण कथन है?", "opts": ["अनुक्रम / Sequence", "चयन / Selection", "लूप / Loop", "उपर्युक्त सभी / All of the above"], "ans": 3}, {"q": "[S2 FIB 1] एल्गोरिदम _____ जैसी प्राकृतिक भाषा का उपयोग करके लिखा जाता है।", "opts": ["अंग्रेजी / English", "बाइनरी / Binary", "हेक्स / Hex", "मशीन / Machine"], "ans": 0}, {"q": "[S2 FIB 2] प्राकृतिक भाषा में प्रस्तुत समस्या के समाधान को कहा जाता है:", "opts": ["एल्गोरिदम / Algorithm", "कंपाइलर / Compiler", "स्कैनर / Scanner", "ड्राइवर / Driver"], "ans": 0}, {"q": "[S2 FIB 3] मॉड्यूलर दृष्टिकोण में, परियोजना को _____ में विभाजित किया जाता है।", "opts": ["मॉड्यूल / Modules", "फ़ोल्डर / Folders", "पिक्सेल / Pixels", "केबल / Cables"], "ans": 0}, {"q": "[S2 FIB 4] प्रोग्राम को कोड करना प्रोग्राम को _____ में अनुवाद करने की प्रक्रिया है।", "opts": ["मशीन कोड / Machine Code", "PDF", "JPG", "MP3"], "ans": 0}, {"q": "[S2 FIB 5] कार्यक्रम की लंबाई समस्या के _____ पर निर्भर करेगी।", "opts": ["जटिलता / Complexity", "रंग / Color", "मॉनिटर / Monitor", "माउस / Mouse"], "ans": 0}, {"q": "[S2 T/F 1] एल्गोरिदम विश्वसनीयता, सटीकता और दक्षता बढ़ाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S2 T/F 2] एल्गोरिदम में चरणों का सख्त अनुक्रमिक क्रम में पालन किया जाना चाहिए।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S2 T/F 3] एल्गोरिदम को दर्शाने के लिए सामान्य तरीके फ्लोचार्ट और स्यूडो-कोड हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S2 T/F 4] स्यूडो-कोड किसी प्रोग्राम की मूल कार्यक्षमता को दर्शाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S2 T/F 5] मशीन कोड में लिखे गए प्रोग्राम को सोर्स कोड कहा जाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[S3 MCQ 1] स्क्रैच की आधिकारिक वेबसाइट है:", "opts": ["https://scratch.com", "https://scratch.mit.edu/", "https://scratch.in", "https://scratch.edu"], "ans": 1}, {"q": "[S3 MCQ 2] स्क्रैच अकाउंट किसके द्वारा बनाया जा सकता है?", "opts": ["विद्यार्थी और अभिभावक / Student & Parent", "विद्यार्थी और शिक्षक", "शिक्षक और अभिभावक", "शिक्षक और स्कूल"], "ans": 0}, {"q": "[S3 MCQ 3] स्क्रैच में कोड निष्पादन शुरू करने के लिए किसका उपयोग किया जाता है?", "opts": ["कोड टैब / Code tab", "कॉस्ट्यूम्स टैब / Costumes tab", "साउंड टैब / Sound tab", "ग्रीन फ्लैग / Green Flag"], "ans": 3}, {"q": "[S3 MCQ 4] स्क्रैच में गेम और एनिमेशन बनाने के लिए किस टैब का उपयोग किया जाता है?", "opts": ["कोड टैब / Code tab", "कॉस्ट्यूम्स टैब", "साउंड टैब", "ग्रीन फ्लैग"], "ans": 0}, {"q": "[S3 MCQ 5] स्क्रैच प्रोजेक्ट मूल घटकों का उपयोग करके बनाया गया है:", "opts": ["स्प्राइट्स / Sprites", "बैकड्रॉप्स / Backdrops", "कोड ब्लॉक / Code blocks", "उपरोक्त सभी / All of the above"], "ans": 3}, {"q": "[S3 FIB 1] स्क्रैच में कोड टैब का उपयोग सभी _____ तक पहुंचने के लिए किया जाता है।", "opts": ["कोड ब्लॉक / Code blocks", "फ़ाइलें / Files", "प्रिंटर / Printers", "फ़ॉन्ट / Fonts"], "ans": 0}, {"q": "[S3 FIB 2] स्क्रैच में _____ कोडिंग के लिए उपयोग की जाने वाली प्रमुख वस्तुएं हैं।", "opts": ["स्प्राइट्स / Sprites", "टेबल्स / Tables", "सेल / Cells", "स्प्रेडशीट"], "ans": 0}, {"q": "[S3 FIB 3] स्क्रैच _____ प्रकार के कोड ब्लॉक प्रदान करता है।", "opts": ["9 (ब्लॉक श्रेणियाँ)", "2", "4", "100"], "ans": 0}, {"q": "[S3 FIB 4] लुक्स ब्लॉक का उपयोग _____ को परिभाषित करने के लिए किया जाता है।", "opts": ["रूप-रंग / Appearance", "आवाज़ / Sound", "इंटरनेट / Internet", "पासवर्ड"], "ans": 0}, {"q": "[S3 FIB 5] स्क्रैच में _____ स्प्राइट्स का एक समृद्ध पुस्तकालय है।", "opts": ["बिल्ट-इन / Built-in", "बाहरी", "अस्थायी", "कोई नहीं"], "ans": 0}, {"q": "[S3 T/F 1] स्क्रैच एक निःशुल्क शैक्षिक ब्लॉक-आधारित दृश्य प्रोग्रामिंग भाषा है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S3 T/F 2] स्क्रैच एक ग्राफिकल और पायथन प्रोग्रामिंग सॉफ्टवेयर है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[S3 T/F 3] स्क्रैच में कोड टैब स्प्राइट बनाने और संशोधित करने का स्थान है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[S3 T/F 4] स्क्रैच में रेड डॉट एक स्टॉप बटन है जिसका उपयोग कोड निष्पादन रोकने के लिए किया जाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[S3 T/F 5] स्क्रैच में आप नया स्प्राइट इंपोर्ट या उपयोग नहीं कर सकते।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}]}, {"id": "Unit 2", "title": "Unit 2 — Python Basics, Data Types & Operators (Set A & B)", "questions": [{"q": "[Set A MCQ 1] पायथन किस प्रकार की प्रोग्रामिंग का समर्थन करता है?", "opts": ["ऑब्जेक्ट-ओरिएंटेड / OOP", "स्ट्रक्चर्ड / Structured", "फंक्शनल / Functional", "उपर्युक्त सभी / All of the above"], "ans": 3}, {"q": "[Set A MCQ 2] पायथन फाइल का सही एक्सटेंशन क्या है?", "opts": [".python", ".pl", ".py", ".p"], "ans": 2}, {"q": "[Set A MCQ 3] पायथन कोड कैसा है?", "opts": ["कम्पाइल्ड और इंटरप्रिटेड दोनों", "न कम्पाइल्ड न इंटरप्रिटेड", "केवल कम्पाइल्ड", "केवल इंटरप्रिटेड"], "ans": 0}, {"q": "[Set A MCQ 4] पायथन में सभी कीवर्ड किस केस में होते हैं?", "opts": ["कैपिटलाइज्ड", "लोअर केस / Lowercase", "अपर केस", "कोई नहीं"], "ans": 1}, {"q": "[Set A MCQ 5] 4 + 3 % 5 का मान क्या होगा?", "opts": ["7", "2", "4", "1"], "ans": 0}, {"q": "[Set A MCQ 6] पायथन में कोड के ब्लॉक को किससे परिभाषित किया जाता है?", "opts": ["इंडेंटेशन / Indentation", "कुंजी", "ब्रैकेट्स", "उपरोक्त सभी"], "ans": 0}, {"q": "[Set A MCQ 7] सिंगल-लाइन टिप्पणी के लिए किस चिह्न का उपयोग होता है?", "opts": ["//", "#", "!", "/*"], "ans": 1}, {"q": "[Set A MCQ 8] निम्नलिखित में से कौन सा अमान्य चर (invalid variable) है?", "opts": ["my_string_1", "1st_string", "foo", "_var"], "ans": 1}, {"q": "[Set A MCQ 9] निम्नलिखित में से कौन सा कीवर्ड नहीं है?", "opts": ["eval", "assert", "nonlocal", "pass"], "ans": 0}, {"q": "[Set A MCQ 10] विशेष अर्थ वाले शब्द जो कार्यक्षमता के लिए तय होते हैं:", "opts": ["आइडेंटिफायर", "फंक्शन", "कीवर्ड / Keyword", "लिटरल"], "ans": 2}, {"q": "[Set A MCQ 11] पायथन प्रोग्राम के भागों को दिए गए नाम हैं:", "opts": ["पहचानकर्ता / Identifier", "फंक्शन", "कीवर्ड", "लिटरल"], "ans": 0}, {"q": "[Set A MCQ 12] निश्चित मान वाले डेटा आइटम को कहा जाता है:", "opts": ["पहचानकर्ता", "फंक्शन", "कीवर्ड", "लिटरल / Literal"], "ans": 3}, {"q": "[Set A MCQ 13] न्यूलाइन कैरेक्टर के लिए एस्केप अनुक्रम है:", "opts": ["\\a", "\\t", "\\n", "\\b"], "ans": 2}, {"q": "[Set A MCQ 14] पहचानकर्ता में किसका उपयोग नहीं हो सकता?", "opts": ["अंक (0-9)", "अक्षर (A-Z)", "अंडरस्कोर (_)", "विशेष चिह्न (!, @, #, $, %)"], "ans": 3}, {"q": "[Set A MCQ 15] जिन चरों के मान बदले जा सकते हैं वे कहलाते हैं:", "opts": ["परिवर्तनीय / Mutable", "अपरिवर्तनीय / Immutable", "स्थिर", "गतिशील"], "ans": 0}, {"q": "[Set A FIB 1] पायथन इंटरप्रेटर का उपयोग _____ मोड और _____ मोड में होता है।", "opts": ["इंटरैक्टिव / स्क्रिप्ट", "टेक्स्ट / PDF", "ऑडियो / वीडियो", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 2] विशेष अनुक्रम में लिखे पायथन कथनों को कहते हैं:", "opts": ["प्रोग्राम / स्क्रिप्ट", "फ़ोल्डर", "स्क्रीन", "ड्राइव"], "ans": 0}, {"q": "[Set A FIB 3] कीवर्ड पायथन में _____ शब्द हैं।", "opts": ["आरक्षित / Reserved", "अस्थायी", "वैकल्पिक", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 4] पायथन वेरिएबल्स _____ टाइपिंग का समर्थन करते हैं।", "opts": ["डायनेमिक / Dynamic", "स्टैटिक", "मैनुअल", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 5] कम्पाइलर द्वारा अनदेखी पंक्तियाँ कहलाती हैं:", "opts": ["टिप्पणियाँ / Comments", "आउटपुट", "कीवर्ड", "ऑपरेटर"], "ans": 0}, {"q": "[Set A T/F 1] पायथन स्रोत कोड फ़ाइल को इंटरैक्टिव मोड में निष्पादित किया जा सकता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 2] पायथन प्रोग्राम की फ़ाइल का एक्सटेंशन .py होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 3] स्क्रिप्ट मोड का उपयोग कोड लिखने और संशोधित करने के लिए होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 4] पायथन में कीवर्ड का उपयोग पहचानकर्ता के रूप में हो सकता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 5] पायथन में पहचानकर्ता किसी भी लंबाई का हो सकता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 6] पायथन एक केस सेंसिटिव भाषा है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 7] पायथन में चर नाम निश्चित लंबाई के होते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 8] पायथन में पहचानकर्ता अंडरस्कोर से शुरू हो सकते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 9] पायथन में किसी कीवर्ड का नाम नहीं बदला जा सकता।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 10] एक चर में अलग-अलग समय पर अलग-अलग प्रकार के मान हो सकते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B MCQ 1] इनमें से कौन कोर डेटा टाइप नहीं है?", "opts": ["लिस्ट / List", "डिक्शनरी / Dict", "ट्यूपल्स / Tuple", "क्लास / Class"], "ans": 3}, {"q": "[Set B MCQ 2] (x^y) घातांक के लिए सही ऑपरेटर है:", "opts": ["x^y", "x**y", "x^^y", "कोई नहीं"], "ans": 1}, {"q": "[Set B MCQ 3] 22 % 3 का उत्तर क्या है?", "opts": ["7", "1", "0", "5"], "ans": 1}, {"q": "[Set B MCQ 4] समान प्राथमिकता वाले ऑपरेटरों का मूल्यांकन होता है:", "opts": ["बाएं से दाएं / Left to right", "दाएं से बाएं", "कह नहीं सकते", "कोई नहीं"], "ans": 0}, {"q": "[Set B MCQ 5] 3 * 1 ** 3 का आउटपुट क्या है?", "opts": ["27", "9", "3", "1"], "ans": 2}, {"q": "[Set B MCQ 6] समान प्राथमिकता स्तर वाले ऑपरेटर हैं:", "opts": ["जोड़ और घटाव (+, -)", "गुणा, भाग और जोड़", "गुणा, भाग, जोड़ और घटाव", "जोड़ और गुणा"], "ans": 0}, {"q": "[Set B MCQ 7] अभिव्यक्ति में सर्वोच्च प्राथमिकता किसकी है?", "opts": ["घातांक", "जोड़", "गुणा", "कोष्ठक / Parentheses"], "ans": 3}, {"q": "[Set B MCQ 8] वर्णों के अनुक्रम को संग्रहीत करने वाला डेटा प्रकार है:", "opts": ["पूर्णांक / int", "फ्लोट / float", "स्ट्रिंग / str", "बूलियन / bool"], "ans": 2}, {"q": "[Set B MCQ 9] a=10; b=4; print(a/b) का आउटपुट:", "opts": ["2", "2.5", "3", "3.5"], "ans": 1}, {"q": "[Set B MCQ 10] a=10; b=4; a+=b; print(a) का आउटपुट:", "opts": ["4", "6", "10", "14"], "ans": 3}, {"q": "[Set B MCQ 11] a=0; b=1; print(a and b) का आउटपुट:", "opts": ["0", "1", "01", "10"], "ans": 0}, {"q": "[Set B MCQ 12] किस कथन में सिंटैक्स त्रुटि है?", "opts": ["10+20", "(10+20)", "(10+20", "((10+20))"], "ans": 2}, {"q": "[Set B MCQ 13] गलत आउटपुट किसके संकेतक हैं?", "opts": ["सिंटैक्स त्रुटियाँ", "तार्किक त्रुटियाँ / Logical errors", "रनटाइम त्रुटि", "संकलन समय त्रुटि"], "ans": 1}, {"q": "[Set B MCQ 14] शून्य से विभाजन (Division by zero) है:", "opts": ["वाक्यविन्यास त्रुटि", "तार्किक त्रुटि", "रनटाइम त्रुटि / Runtime error", "संकलन त्रुटि"], "ans": 2}, {"q": "[Set B MCQ 16] x={'apple','banana','cherry'}; print(type(x)):", "opts": ["सेट / set", "टपल / tuple", "लिस्ट / list", "डिक्शनरी / dict"], "ans": 0}, {"q": "[Set B MCQ 17] x={'name':'John','age':30}; print(type(x)):", "opts": ["dictionary", "Dictionary", "dict", "Dict"], "ans": 2}, {"q": "[Set B MCQ 18] x=10 में x का डेटा प्रकार है:", "opts": ["इंटीजर / int", "स्ट्रिंग / str", "फ्लोट / float", "बूलियन / bool"], "ans": 0}, {"q": "[Set B MCQ 19] x=10; y='20'; print(str(x)+y):", "opts": ["30", "1020", "Error", "10200"], "ans": 1}, {"q": "[Set B MCQ 20] x=[1,2,3]; y=x.copy(); x.append(4); print(y):", "opts": ["[1, 2, 3]", "[1, 2, 3, 4]", "[1, 2, 3, 4, 4]", "[1, 2, 3, 3]"], "ans": 0}, {"q": "[Set B FIB 1] पायथन में स्ट्रिंग एक _____ डेटा प्रकार है।", "opts": ["अपरिवर्तनीय / Immutable", "परिवर्तनीय", "अस्थायी", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 2] कुंजी (key) से अनुक्रमित डेटा प्रकार है:", "opts": ["डिक्शनरी / Dictionary", "सेट", "टपल", "इंटीजर"], "ans": 0}, {"q": "[Set B FIB 3] पायथन में _____ डेटा प्रकार परिवर्तनीय है।", "opts": ["सूची / List", "स्ट्रिंग", "टपल", "फ्लोट"], "ans": 0}, {"q": "[Set B FIB 4] वर्णों के अनुक्रम का प्रतिनिधित्व करता है:", "opts": ["स्ट्रिंग / String", "बूलियन", "इंटीजर", "सेट"], "ans": 0}, {"q": "[Set B FIB 5] प्रयोक्ता से डेटा दर्ज करने के लिए फ़ंक्शन है:", "opts": ["input()", "print()", "len()", "type()"], "ans": 0}, {"q": "[Set B T/F 1] स्ट्रिंग पर गणितीय संक्रियाएं बिना रूपांतरण के सीधे की जा सकती हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 2] सेट डेटा प्रकार वस्तुओं के संग्रह के लिए उपयोग होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 3] स्ट्रिंग्स को '+' ऑपरेटर से जोड़ा जा सकता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 4] टपल डेटा प्रकार परिवर्तनीय (mutable) है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 5] input() फ़ंक्शन सभी इनपुट को स्ट्रिंग के रूप में स्वीकार करता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}]}, {"id": "Unit 3", "title": "Unit 3 — Data Representation & Pre-processing (Set A & B)", "questions": [{"q": "[Set A MCQ 1] वास्तविक जीवन में किस प्रारूप में डेटा का प्रतिनिधित्व नहीं किया जा सकता?", "opts": ["बाइनरी कोड / Binary code", "टेक्स्ट / Text", "इमेज / Image", "ऑडियो / Audio", "वीडियो / Video"], "ans": 0}, {"q": "[Set A MCQ 2] कागज पर लिखे बायोडेटा में किस प्रकार का डेटा नहीं है?", "opts": ["संख्यात्मक", "टेक्स्ट", "छवि", "वीडियो / Video"], "ans": 3}, {"q": "[Set A MCQ 3] डेटा को किस रूप में देखा जा सकता है?", "opts": ["पाई चार्ट", "बार ग्राफ", "लाइन ग्राफ", "उपरोक्त सभी / All of the above"], "ans": 3}, {"q": "[Set A MCQ 4] निम्नलिखित में से कौन गुणात्मक डेटा का उदाहरण नहीं है?", "opts": ["आयु / Age", "त्वचा की कोमलता", "आँखों का रंग", "चेहरे की छवि", "अंगूठे की छवि"], "ans": 0}, {"q": "[Set A MCQ 5] गुणात्मक डेटा का उपयोग किसकी तैयारी में हो सकता है?", "opts": ["आधार कार्ड", "पासपोर्ट", "ड्राइविंग लाइसेंस", "उपर्युक्त सभी / All of the above"], "ans": 3}, {"q": "[Set A FIB 1] डेटा के प्रसंस्करण से _____ उत्पन्न होता है।", "opts": ["सूचना / Information", "कचरा", "वायरस", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 2] जनसांख्यिकीय डेटा _____ का प्रतिनिधित्व करता है।", "opts": ["बड़ी जनसंख्या / Large population", "केवल एक फ़ाइल", "कीबोर्ड", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 3] डिजिटल डेटा को _____ भी कहा जाता है।", "opts": ["इलेक्ट्रॉनिक डेटा / Electronic data", "कागज़ी डेटा", "मौखिक डेटा", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 4] गुणात्मक डेटा को _____ भी कहा जाता है।", "opts": ["वर्णनात्मक डेटा / Qualitative data", "गणितीय सूत्र", "कोई नहीं", "बाइनरी"], "ans": 0}, {"q": "[Set A FIB 5] मात्रात्मक डेटा को _____ भी कहा जाता है।", "opts": ["संख्यात्मक / मापनीय डेटा", "फ़ोटो डेटा", "ऑडियो डेटा", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 6] OTP का तात्पर्य है:", "opts": ["One Time Password", "Open Text Program", "Only Type Pin", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 7] किसी भी असतत डेटा को _____ कहा जा सकता है।", "opts": ["डिजिटल डेटा / Digital data", "एनालॉग पेंट", "कोई नहीं", "प्रिंट"], "ans": 0}, {"q": "[Set A FIB 8] डिजिटल डेटा या तो _____ या _____ हो सकता है।", "opts": ["मात्रात्मक / गुणात्मक", "सफेद / काला", "तेज़ / धीमा", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 9] डेटा विज्ञान का उपयोग एआई में व्यापक रूप से _____ के लिए होता है।", "opts": ["पूर्वानुमान / Prediction", "प्रिंटिंग", "स्कैनिंग", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 10] पायथन में Pandas और NumPy का उपयोग _____ के लिए होता है।", "opts": ["डेटा प्री-प्रोसेसिंग / Data pre-processing", "गेमिंग", "ब्राउज़िंग", "कोई नहीं"], "ans": 0}, {"q": "[Set A T/F 1] जनसांख्यिकीय डेटा किसी व्यक्ति के निजी डेटा को दर्शाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 2] जनसांख्यिकीय डेटा से बड़ी आबादी की सामान्य विशेषताएं जानी जा सकती हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 3] जनसांख्यिकीय आंकड़ों से उपयोगी निष्कर्ष निकाले जा सकते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 4] इलेक्ट्रॉनिक डेटा इलेक्ट्रॉनिक रूप से निर्मित डिजिटल फ़ाइल है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 5] किसी भी पृथक डेटा को डिजिटल डेटा कहा जा सकता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 6] तुलना करने के लिए मात्रात्मक डेटा प्राप्त करना कठिन है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 7] विश्लेषणात्मक विधियों से गुणात्मक डेटा का आसानी से विश्लेषण होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 8] सांख्यिकीय तकनीकें मात्रात्मक डेटा पर लागू नहीं हो सकतीं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 9] डेटा माइनिंग बड़े डेटा सेट से पैटर्न निकालने की प्रक्रिया है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 10] आयु, समाज, शिक्षा, जेंडर जनसांख्यिकीय डेटा के उदाहरण हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B MCQ 1] विभिन्न स्रोतों से डेटा एकत्र करना है:", "opts": ["डेटा क्लीनिंग", "डेटा रिडक्शन", "डेटा संग्रह / Data collection", "डेटा विभाजन"], "ans": 2}, {"q": "[Set B MCQ 2] कौन सा डेटा प्री-प्रोसेसिंग का चरण नहीं है?", "opts": ["डेटा संग्रह / Data collection", "डेटा एकीकरण", "डेटा क्लीनिंग", "डेटा रूपांतरण"], "ans": 0}, {"q": "[Set B MCQ 3] प्राकृतिक क्रम या रैंकिंग वाला डेटा है:", "opts": ["संख्यात्मक", "क्रमिक / Ordinal", "श्रेणीबद्ध", "पाठ्य"], "ans": 1}, {"q": "[Set B MCQ 4] समीक्षाएं, ट्वीट और विवरण किस डेटा प्रकार में आते हैं?", "opts": ["संख्यात्मक", "क्रमिक", "श्रेणीबद्ध", "पाठ्य / Text"], "ans": 3}, {"q": "[Set B MCQ 5] श्रेणीबद्ध चर को संख्यात्मक मानों में बदलने की तकनीक है:", "opts": ["वन-हॉट एनकोडिंग / One-hot encoding", "सामान्यीकरण", "स्केलिंग", "एकीकरण"], "ans": 0}, {"q": "[Set B MCQ 6] प्री-प्रोसेसिंग में डेटा विभाजन का उद्देश्य क्या है?", "opts": ["प्रशिक्षण / Train", "सत्यापन / Validation", "परीक्षण सेट / Test", "उपरोक्त सभी / All of the above"], "ans": 3}, {"q": "[Set B MCQ 7] डेटा क्लीनिंग के लिए पायथन में किस टूल का उपयोग होता है?", "opts": ["Matplotlib", "SQL", "Pandas और NumPy", "TensorFlow"], "ans": 2}, {"q": "[Set B FIB 1] डेटा रूपांतरण सुविधाओं को _____ करने में मदद करता है।", "opts": ["सामान्यीकरण / मानकीकरण", "डिलीट", "प्रिंट", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 2] टोकनाइजेशन पाठ को _____ में तोड़ना है।", "opts": ["टोकन / शब्दों", "रंगों", "फ़ोल्डरों", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 3] डेटासेट की संरचना _____ और _____ से बनी होती है।", "opts": ["पंक्तियों / स्तंभों (Rows / Columns)", "ऑडियो / वीडियो", "कोई नहीं", "केबल"], "ans": 0}, {"q": "[Set B FIB 4] पंक्ति रिकॉर्डों की _____ का प्रतिनिधित्व करती है।", "opts": ["एकल प्रविष्टि / Single record", "शीर्षक", "फ़ुटर", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 5] कॉलम _____ या _____ को दर्शाता है।", "opts": ["विशेषता / गुण (Feature)", "तारीख", "समय", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 6] बड़े डेटासेट की सफाई के लिए _____ का उपयोग हो सकता है।", "opts": ["क्वेरी / टूल्स", "पेंट", "वॉलपेपर", "कोई नहीं"], "ans": 0}, {"q": "[Set B T/F 1] डेटा प्री-प्रोसेसिंग रॉ डेटा को उपयोगी प्रारूप में बदलता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 2] डेटा संग्रहण में विभिन्न स्रोतों से डेटा एकत्र करना शामिल है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 3] टोकनाइजेशन में पाठ को शब्दों/टोकनों में विभाजित किया जाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 4] डेटा न्यूनीकरण से आयामशीलता (Dimensionality) बढ़ जाती है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 5] क्रमिक डेटा में सार्थक क्रम होता है पर समान अंतर नहीं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}]}, {"id": "Unit 4", "title": "Unit 4 — Data Analysis, Structures & Tools (Set A & B)", "questions": [{"q": "[Set A MCQ 1] सेंसर जैसे स्रोतों से डेटा एकत्र करने का चरण है:", "opts": ["परिवर्तन", "मॉडलिंग", "डेटा संग्रह / Data collection", "व्याख्या"], "ans": 2}, {"q": "[Set A MCQ 2] डेटा के भीतर पैटर्न का पता लगाने का सांख्यिकीय उपकरण है:", "opts": ["मॉडलिंग", "डेटा प्री-प्रोसेसिंग", "ट्रांसफॉर्मेशन", "विश्लेषण / Analysis"], "ans": 3}, {"q": "[Set A MCQ 3] डेटा विश्लेषण के लिए एआई में किस तरह की तकनीकें उपयोग होती हैं?", "opts": ["सांख्यिकीय / Statistical", "ऐतिहासिक", "रासायनिक", "सैद्धांतिक"], "ans": 0}, {"q": "[Set A MCQ 4] प्रिमिटिव डेटा एलिमेंट का उदाहरण है:", "opts": ["विद्यार्थी का नाम / Student name", "रोल नंबर", "रिकॉर्ड", "फ़ाइल"], "ans": 0}, {"q": "[Set A MCQ 5] विशेषता का प्रतिनिधित्व करने वाली सूचना की फ़ील्ड मॉड्यूल है:", "opts": ["रिकॉर्ड्स", "फ़ाइल", "एकल प्राथमिक", "प्राथमिक कुंजी"], "ans": 2}, {"q": "[Set A MCQ 6] समान डेटा तत्वों का संग्रह है:", "opts": ["रैखिक सारणी / Linear array", "स्टैक", "क्यू", "ट्रीज"], "ans": 0}, {"q": "[Set A MCQ 7] बहुस्तरीय डेटा संरचना है:", "opts": ["रैखिक सारणी", "स्टैक", "क्यू", "ट्रीज / Trees"], "ans": 3}, {"q": "[Set A MCQ 8] जॉइनिंग एलिमेंट्स डेटा स्ट्रक्चर ऑपरेशन है:", "opts": ["इंसर्ट", "डिलीशन", "मर्जिंग / Merging", "सॉर्टिंग"], "ans": 2}, {"q": "[Set A MCQ 9] डेटासेट को दो हिस्सों में विभाजित करने वाली मध्य संख्या है:", "opts": ["माध्य / Mean", "माध्यिका / Median", "बहुलक / Mode", "विचलन"], "ans": 1}, {"q": "[Set A MCQ 10] एक सिक्के को दो बार उछालने पर संभावित परिणाम हैं:", "opts": ["2", "4", "6", "8"], "ans": 1}, {"q": "[Set A FIB 1] डेटा विश्लेषण inspection, _____ और modeling की प्रक्रिया है।", "opts": ["सफाई / Cleaning", "प्रिंट", "डिलीट", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 2] लुप्त मानों को हटाना कहलाता है:", "opts": ["डेटा क्लीनिंग / Data cleaning", "सॉर्टिंग", "मर्जिंग", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 3] डेटा विश्लेषण से परिणामों की _____ लगा सकते हैं।", "opts": ["भविष्यवाणी / Prediction", "चोरी", "हानि", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 4] विशेषता की एकल प्राथमिक वस्तु है:", "opts": ["फ़ील्ड / Field", "फ़ोल्डर", "केबल", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 5] डेटा संरचना में तत्व ढूँढना है:", "opts": ["सर्चिंग / Searching", "डिलीशन", "कॉपी", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 6] योग को कुल संख्या से भाग देने पर प्राप्त होता है:", "opts": ["माध्य / Mean", "बहुलक", "रेंज", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 7] _____ नॉर्मलाइजेशन अधिकतम निरपेक्ष मान का उपयोग करता है।", "opts": ["मैक्स-एब्सोल्यूट / Max-Absolute", "ज़ीरो", "कोई नहीं", "रैंडम"], "ans": 0}, {"q": "[Set A FIB 8] माध्य, बहुलक और माध्यिका हैं:", "opts": ["केंद्रीय प्रवृत्ति के माप", "वायरस", "फ़ॉन्ट", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 9] एक छोर पर insertion/deletion वाली संरचना है:", "opts": ["स्टैक / Stack", "ट्री", "ग्राफ", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 10] प्रसरण (Variance) के वर्गमूल को कहते हैं:", "opts": ["मानक विचलन / Standard Deviation", "माध्य", "बहुलक", "कोई नहीं"], "ans": 0}, {"q": "[Set A T/F 1] डेटा विश्लेषण निर्णय लेने में सुधार करता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 2] डेटा रूपांतरण में सामान्यीकरण शामिल है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 3] Linked list हमेशा contiguous memory पर होती है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 4] ग्राफ और ट्रीज गैर-रेखिक डेटा संरचनाएं हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 5] ट्रीज एकमात्र पैरेंट संबंध पर आधारित हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 6] विशिष्ट क्रम में व्यवस्थित करने को मर्जिंग कहते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 7] ट्रैवर्सिंग का अर्थ प्रत्येक तत्व का दौरा करना है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 8] सबसे अधिक बार आने वाली संख्या को माध्य कहते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 9] विचलन को variance और standard deviation से मापा जाता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 10] प्रायिकता मान सदैव 0 और 1 के बीच होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B MCQ 1] कौन स्प्रेडशीट एप्लीकेशन नहीं है?", "opts": ["Google Sheets", "LibreOffice Calc", "MS Word", "MS Excel"], "ans": 2}, {"q": "[Set B MCQ 2] सेल की श्रेणी जोड़ने वाला फंक्शन है:", "opts": ["COUNT()", "VLOOKUP()", "AVERAGE()", "SUM()"], "ans": 3}, {"q": "[Set B MCQ 3] सारणीबद्ध डेटा के लिए पायथन लाइब्रेरी है:", "opts": ["NumPy", "Pandas", "MySQL", "Matplotlib"], "ans": 1}, {"q": "[Set B MCQ 4] अनुपातों को दर्शाने के लिए ग्राफ है:", "opts": ["पाई चार्ट / Pie chart", "लाइन चार्ट", "बार चार्ट", "स्कैटर प्लॉट"], "ans": 0}, {"q": "[Set B MCQ 5] समय के साथ रुझान ट्रैक करने के लिए ग्राफ है:", "opts": ["बार चार्ट", "पाई चार्ट", "लाइन चार्ट / Line chart", "स्कैटर प्लॉट"], "ans": 2}, {"q": "[Set B MCQ 6] SQL का पूर्ण रूप है:", "opts": ["Structured Quick Language", "Simple Query Language", "Structured Query Language", "Standard Question Language"], "ans": 2}, {"q": "[Set B MCQ 7] डेटा विजुअलाइज़ेशन के लिए पायथन लाइब्रेरी है:", "opts": ["Pandas", "Matplotlib", "NumPy", "MySQL"], "ans": 1}, {"q": "[Set B MCQ 8] हल्का और पोर्टेबल SQL उपकरण है:", "opts": ["MySQL", "SQL Server", "PostgreSQL", "SQLite"], "ans": 3}, {"q": "[Set B MCQ 9] NumPy में सांख्यिकीय/समग्र फ़ंक्शन नहीं है:", "opts": ["माध्य / Mean", "माध्यिका / Median", "गुणन / Product", "मानक विचलन"], "ans": 2}, {"q": "[Set B MCQ 10] 1D को 2D सारणी में बदलने की प्रक्रिया:", "opts": ["Reshape / आकार बदलना", "गणितीय ऑपरेशन", "सांख्यिकीय", "इंडेक्सिंग"], "ans": 0}, {"q": "[Set B FIB 1] स्प्रेडशीट में डेटा _____ और _____ में संग्रहीत होता है।", "opts": ["पंक्ति / कॉलम (Row / Column)", "फ़ोल्डर", "कोई नहीं", "ड्राइव"], "ans": 0}, {"q": "[Set B FIB 2] संख्यात्मक गणना के लिए पायथन लाइब्रेरी है:", "opts": ["NumPy", "Paint", "Word", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 3] प्लॉट और चार्ट बनाने के लिए उपयोग होता है:", "opts": ["Matplotlib", "Notepad", "BIOS", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 4] NumPy _____ और यादृच्छिक संख्या के लिए कार्य देता है।", "opts": ["फूरियर ट्रांसफ़ॉर्मेशन", "प्रिंटिंग", "स्कैनिंग", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 5] SQL _____ के साथ बातचीत करने की भाषा है।", "opts": ["रिलेशनल डेटाबेस", "कीबोर्ड", "माउस", "कोई नहीं"], "ans": 0}, {"q": "[Set B T/F 1] स्प्रेडशीट से ग्राफ और चार्ट बनाए जा सकते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 2] NumPy 1D, 2D और बहु-आयामी सारणियों का समर्थन करता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 3] Matplotlib डेटा हेरफेर के लिए उपयोग होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 4] Pandas का उपयोग NumPy/Matplotlib एकीकरण के लिए होता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 6] Pandas CSV/Excel/SQL/JSON पढ़ना-लिखना समर्थन नहीं करता।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 7] SSMS एक डेटा निरीक्षण उपकरण है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}]}, {"id": "Unit 5", "title": "Unit 5 — Machine Learning, Deep Learning, NLP & IoT (Set A & B)", "questions": [{"q": "[Set A MCQ 1] मशीन लर्निंग किसका हिस्सा है?", "opts": ["डेटाबेस प्रबंधन", "आर्टिफिशियल इंटेलिजेंस / AI", "वेब डेवलपमेंट", "डेटा एंट्री"], "ans": 1}, {"q": "[Set A MCQ 2] विश्लेषण व मॉडलिंग के लिए डेटा साफ करना कहलाता है:", "opts": ["डेटा प्री-प्रोसेसिंग", "डेटा विश्लेषण", "डेटा संग्रह", "मॉडल मूल्यांकन"], "ans": 0}, {"q": "[Set A MCQ 3] डेटा में पैटर्न समझना व विजुअलाइज करना कहलाता है:", "opts": ["डेटा प्री-प्रोसेसिंग", "डेटा विश्लेषण / Data analysis", "डेटा संग्रह", "मॉडल मूल्यांकन"], "ans": 1}, {"q": "[Set A MCQ 4] ML में इनपुट डेटा किस रूप में हो सकता है?", "opts": ["टेक्स्ट", "इमेज", "नंबर", "उपरोक्त सभी / All of the above"], "ans": 3}, {"q": "[Set A MCQ 5] धोखाधड़ी पहचान व क्रेडिट स्कोरिंग में कौन सा उद्योग ML उपयोग करता है?", "opts": ["हेल्थकेयर", "रिटेल", "बैंकिंग और वित्त / Banking & Finance", "मनोरंजन"], "ans": 2}, {"q": "[Set A FIB 1] मशीन लर्निंग _____ का एक हिस्सा है।", "opts": ["AI (आर्टिफिशियल इंटेलिजेंस)", "BIOS", "PDF", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 2] ML सांख्यिकीय मॉडल और _____ का उपयोग करता है।", "opts": ["एल्गोरिदम / Algorithms", "प्रिंटर", "केबल", "कोई नहीं"], "ans": 0}, {"q": "[Set A FIB 3] ML में कंप्यूटर को _____ दिया जाता है।", "opts": ["इनपुट डेटा / Input data", "कोई नहीं", "पासवर्ड", "रंग"], "ans": 0}, {"q": "[Set A FIB 4] डेटा संग्रहण में _____ स्रोतों से डेटा मिलता है।", "opts": ["डेटाबेस / वेब स्क्रैपिंग", "पेंट", "कोई नहीं", "स्कैनर"], "ans": 0}, {"q": "[Set A FIB 5] डेटा साफ करना व तैयार करना कहलाता है:", "opts": ["डेटा प्री-प्रोसेसिंग", "डिलीशन", "कोई नहीं", "बूटिंग"], "ans": 0}, {"q": "[Set A T/F 1] ML कंप्यूटर को डेटा के आधार पर निर्णय लेने में मदद करता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 2] ML में हर कार्य के लिए स्पष्ट रूप से प्रोग्राम लिखना ज़रूरी है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 3] ML मॉडल डेटा में पैटर्न नहीं पहचान पाते।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set A T/F 4] Amazon व Netflix सुझाव के लिए ML एल्गोरिदम उपयोग करते हैं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set A T/F 5] स्व-चालित कारें ML एल्गोरिदम उपयोग नहीं करतीं।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B MCQ 1] फेस रिकग्निशन में किस प्रकार की ML का उपयोग होता है?", "opts": ["Unsupervised", "Reinforcement", "Supervised / सुपरवाइज्ड", "Deep Learning"], "ans": 2}, {"q": "[Set B MCQ 2] रिवॉर्ड या दंड से फीडबैक लेकर सीखने वाली ML:", "opts": ["Unsupervised", "Reinforcement / रीइन्फोर्समेंट", "Supervised", "Deep Learning"], "ans": 1}, {"q": "[Set B MCQ 3] क्लस्टरिंग के लिए किस प्रकार की ML उपयोग होती है?", "opts": ["Unsupervised / अन-सुपरवाइज्ड", "Reinforcement", "Supervised", "Deep Learning"], "ans": 0}, {"q": "[Set B MCQ 4] न्यूरल नेटवर्क का उपयोग करने वाला ML उपसमूह:", "opts": ["Unsupervised", "Reinforcement", "Supervised", "Deep Learning / डीप लर्निंग"], "ans": 3}, {"q": "[Set B MCQ 5] K-Means क्लस्टरिंग किस ML प्रकार का है?", "opts": ["Unsupervised / अन-सुपरवाइज्ड", "Reinforcement", "Supervised", "Deep Learning"], "ans": 0}, {"q": "[Set B MCQ 6] डीप लर्निंग एप्लीकेशन है:", "opts": ["CNNs वस्तु पहचान", "X-Ray/MRI निदान", "Google Translate", "उपरोक्त सभी / All of the above"], "ans": 3}, {"q": "[Set B MCQ 7] यथार्थवादी फेस-स्वैप के लिए उपयोग होता है:", "opts": ["Self-driving car", "Medical imaging", "डीपफेक तकनीक / Deepfake", "Translation"], "ans": 2}, {"q": "[Set B MCQ 8] वस्तु पहचान कर बाउंडिंग बॉक्स बनाने वाली तकनीक:", "opts": ["Image classification", "Object detection / ऑब्जेक्ट डिटेक्शन", "Captioning", "Enhancement"], "ans": 1}, {"q": "[Set B MCQ 9] सुरक्षा व टैगिंग में उपयोग होता है:", "opts": ["Face recognition / फेस रिकग्निशन", "Computer vision", "Speech recognition", "Captioning"], "ans": 0}, {"q": "[Set B MCQ 10] Siri, Google Assistant, Alexa किसका उदाहरण हैं?", "opts": ["Face recognition", "Computer vision", "Speech recognition / स्पीच रिकग्निशन", "Captioning"], "ans": 2}, {"q": "[Set B FIB 1] _____ गहन शिक्षण (Deep Learning) का उपसमुच्चय है।", "opts": ["मशीन लर्निंग / ML", "SQL", "HTML", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 2] न्यूरल नेटवर्क का उपयोग _____ में किया जाता है।", "opts": ["डीप लर्निंग / Deep Learning", "Notepad", "Paint", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 3] कंप्यूटर और मानव भाषा से संबंधित एआई उपक्षेत्र है:", "opts": ["NLP (नेचुरल लैंग्वेज प्रोसेसिंग)", "BIOS", "RAM", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 4] बोली जाने वाली भाषा को पाठ में बदलने की तकनीक:", "opts": ["स्पीच रिकॉग्निशन / Speech Recognition", "प्रिंटिंग", "स्कैनिंग", "कोई नहीं"], "ans": 0}, {"q": "[Set B FIB 5] जुड़े भौतिक उपकरणों के नेटवर्क को कहते हैं:", "opts": ["IoT (इंटरनेट ऑफ थिंग्स)", "CPU", "USB", "कोई नहीं"], "ans": 0}, {"q": "[Set B T/F 1] हस्तलिखित अंक पहचान पर्यवेक्षित शिक्षण (Supervised) का उदाहरण है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 2] क्लस्टरिंग पर्यवेक्षित शिक्षण में उपयोग होती है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 3] RNN का पूर्ण रूप Recurrent Neural Network है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}, {"q": "[Set B T/F 4] NLP का मतलब Neural Language Processing है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 1}, {"q": "[Set B T/F 5] Google Translate गहन शिक्षण तकनीकों का उपयोग करता है।", "opts": ["सत्य / True", "असत्य / False"], "ans": 0}]}];
+
+    const stuNameEl = document.getElementById("stuName");
+    const stuRollEl = document.getElementById("stuRoll");
+    const unitSelect = document.getElementById("unitSelect");
+    const setupCard = document.getElementById("setupCard");
+    const quizCard = document.getElementById("quizCard");
+    const resultCard = document.getElementById("resultCard");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const quizResult = document.getElementById("quizResult");
+    const nextUnitBtn = document.getElementById("nextUnitBtn");
+    const syncStatus = document.getElementById("syncStatus");
+    const historyBody = document.getElementById("historyBody");
+
+    let currentUnitIndex = 0;
+
+    function initUnits() {
+      unitSelect.innerHTML = UNITS.map((u, i) => `<option value="${i}">${u.title} (${u.questions.length} Qs)</option>`).join("");
+    }
+    function loadSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveSession() {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        name: stuNameEl.value.trim(),
+        roll: stuRollEl.value.trim(),
+        unitIndex: Number(unitSelect.value) || 0
+      }));
+    }
+    function loadAttempts() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+    }
+    function saveAttempts(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    }
+    function renderHistory() {
+      const list = loadAttempts();
+      if (!list.length) {
+        historyBody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">अभी कोई रिकॉर्ड नहीं है।</td></tr>';
+        return;
+      }
+      historyBody.innerHTML = list.slice().reverse().map(r => `
+        <tr>
+          <td>${escapeHtml(r.timestamp)}</td>
+          <td>${escapeHtml(r.studentName)}</td>
+          <td>${escapeHtml(r.rollNo)}</td>
+          <td>${escapeHtml(r.unit)}</td>
+          <td>${r.score}/${r.total}</td>
+          <td>${r.percentage}%</td>
+          <td>${escapeHtml(r.syncState)}</td>
+        </tr>
+      `).join("");
+    }
+    function showCard(target) {
+      setupCard.classList.add("hidden");
+      quizCard.classList.add("hidden");
+      resultCard.classList.add("hidden");
+      target.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function openUnitQuiz(unitIdx) {
+      const name = stuNameEl.value.trim();
+      const roll = stuRollEl.value.trim();
+      if (!name || !roll) {
+        alert("कृपया छात्र का नाम और रोल नंबर दोनों भरें।");
+        return;
+      }
+      currentUnitIndex = Math.max(0, Math.min(UNITS.length - 1, Number(unitIdx) || 0));
+      unitSelect.value = String(currentUnitIndex);
+      saveSession();
+
+      const unit = UNITS[currentUnitIndex];
+      document.getElementById("activeUnitTitle").textContent = `${unit.title} — कुल ${unit.questions.length} प्रश्न`;
+      document.getElementById("activeStudentInfo").textContent = `Student: ${name} | Roll No.: ${roll} | EPES High School Tarapur`;
+
+      questionsContainer.innerHTML = unit.questions.map((item, idx) => `
+        <div class="qbox">
+          <div class="qtitle">Q${idx + 1}. ${escapeHtml(item.q)}</div>
+          ${item.opts.map((opt, oIdx) => `
+            <label class="opt">
+              <input type="radio" name="q_${idx}" value="${oIdx}" />
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `).join("")}
+        </div>
+      `).join("");
+
+      showCard(quizCard);
+    }
+    async function syncToGoogleSheet(record) {
+      const payload = {
+        sheetId: SHEET_ID,
+        sheetName: SHEET_NAME,
+        columnsAI: [
+          record.timestamp, record.school, record.studentName, record.rollNo,
+          record.unit, record.score, record.total, record.percentage, record.creator
+        ]
+      };
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return "Synced";
+      } catch {
+        return "Queued";
+      }
+    }
+    async function submitQuiz() {
+      const unit = UNITS[currentUnitIndex];
+      if (!unit) return;
+      const total = unit.questions.length;
+      let score = 0;
+
+      for (let i = 0; i < total; i++) {
+        const checked = document.querySelector(`input[name="q_${i}"]:checked`);
+        const val = checked ? Number(checked.value) : -1;
+        if (val === unit.questions[i].ans) score++;
+      }
+
+      const percentage = Math.round((score / total) * 100);
+      const record = {
+        timestamp: new Date().toLocaleString("en-IN"),
+        school: "EPES High School Tarapur",
+        studentName: stuNameEl.value.trim(),
+        rollNo: stuRollEl.value.trim(),
+        unit: unit.title,
+        score, total, percentage,
+        creator: "AbhisHek PariHar",
+        syncState: "Syncing..."
+      };
+
+      const syncState = await syncToGoogleSheet(record);
+      record.syncState = syncState;
+
+      const list = loadAttempts();
+      list.push(record);
+      saveAttempts(list);
+      renderHistory();
+
+      // Clear answered questions DOM and show clean dedicated result screen
+      questionsContainer.innerHTML = "";
+      quizResult.className = `result-box ${percentage >= 60 ? "status-ok" : "status-bad"}`;
+      quizResult.innerHTML = `
+        <div style="font-size:20px;font-weight:800;margin-bottom:6px;">Score: ${score} / ${total} (${percentage}%)</div>
+        <div>Unit: <strong>${escapeHtml(unit.title)}</strong></div>
+        <div>Student: <strong>${escapeHtml(record.studentName)}</strong> • Roll No.: <strong>${escapeHtml(record.rollNo)}</strong></div>
+        <div>Google Sheet (${SHEET_NAME}, A–I) Status: <strong>${escapeHtml(syncState)}</strong></div>
+      `;
+
+      if (currentUnitIndex < UNITS.length - 1) {
+        nextUnitBtn.textContent = `Next Unit (${UNITS[currentUnitIndex + 1].id}) →`;
+        nextUnitBtn.classList.remove("hidden");
+      } else {
+        nextUnitBtn.classList.add("hidden");
+      }
+      showCard(resultCard);
+    }
+    function exportCSV() {
+      const list = loadAttempts();
+      if (!list.length) {
+        alert("एक्सपोर्ट करने के लिए अभी कोई अटेम्प्ट मौजूद नहीं है।");
+        return;
+      }
+      const headers = ["Timestamp", "School", "Student Name", "Roll No", "Unit", "Score", "Total", "Percentage", "Creator", "Sync Status"];
+      const rows = list.map(r => [r.timestamp, r.school, r.studentName, r.rollNo, r.unit, r.score, r.total, r.percentage, r.creator, r.syncState]);
+      const csv = [headers, ...rows].map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "EPES_Class9_AI_Assistant_Full_Quiz.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      syncStatus.className = "result-box status-ok";
+      syncStatus.textContent = "CSV फ़ाइल डाउनलोड हो गई है।";
+      syncStatus.classList.remove("hidden");
+    }
+    function logoutAndReset(clearHistoryToo = false) {
+      const msg = clearHistoryToo
+        ? "Logout करके Name, Roll No. और History सब साफ़ करना है?"
+        : "Logout करें? (Name और Roll No. साफ़ होंगे; History सुरक्षित रहेगी)";
+      if (!confirm(msg)) return;
+      localStorage.removeItem(SESSION_KEY);
+      if (clearHistoryToo) localStorage.removeItem(STORAGE_KEY);
+      stuNameEl.value = "";
+      stuRollEl.value = "";
+      unitSelect.value = "0";
+      questionsContainer.innerHTML = "";
+      renderHistory();
+      showCard(setupCard);
+      syncStatus.className = "result-box";
+      syncStatus.textContent = clearHistoryToo ? "Logout और History clear हो गई है।" : "Logout हो गया है।";
+      syncStatus.classList.remove("hidden");
+    }
+
+    stuNameEl.addEventListener("input", saveSession);
+    stuRollEl.addEventListener("input", saveSession);
+    unitSelect.addEventListener("change", saveSession);
+
+    document.getElementById("startBtn").addEventListener("click", () => openUnitQuiz(unitSelect.value));
+    document.getElementById("submitBtn").addEventListener("click", submitQuiz);
+    document.getElementById("exportBtn").addEventListener("click", exportCSV);
+    document.getElementById("backBtn").addEventListener("click", () => { questionsContainer.innerHTML = ""; showCard(setupCard); });
+    document.getElementById("chooseUnitFromResultBtn").addEventListener("click", () => showCard(setupCard));
+    nextUnitBtn.addEventListener("click", () => { if (currentUnitIndex < UNITS.length - 1) openUnitQuiz(currentUnitIndex + 1); });
+    document.getElementById("retakeUnitBtn").addEventListener("click", () => openUnitQuiz(currentUnitIndex));
+    document.getElementById("logoutSetupBtn").addEventListener("click", () => logoutAndReset(false));
+    document.getElementById("logoutQuizBtn").addEventListener("click", () => logoutAndReset(false));
+    document.getElementById("logoutResultBtn").addEventListener("click", () => logoutAndReset(true));
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      if (!confirm("क्या आप Recent Attempts की पूरी History हटाना चाहते हैं?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    });
+
+    initUnits();
+    const savedSession = loadSession();
+    if (savedSession.name) stuNameEl.value = savedSession.name;
+    if (savedSession.roll) stuRollEl.value = savedSession.roll;
+    if (typeof savedSession.unitIndex === "number" && savedSession.unitIndex >= 0 && savedSession.unitIndex < UNITS.length) {
+      unitSelect.value = String(savedSession.unitIndex);
+    }
+    renderHistory();
+  </script>
+</body>
+</html>
